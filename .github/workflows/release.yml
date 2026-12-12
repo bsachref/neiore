@@ -31,7 +31,7 @@ jobs:
       - name: debug secrets
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: echo "NPM_TOKEN length: ${#NPM_TOKEN}"
+        run: 'echo "NPM_TOKEN length: ${#NPM_TOKEN}"'
       - name: semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
