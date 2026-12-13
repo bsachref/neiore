@@ -70,9 +70,6 @@ export interface AuthenticatedUser {
  */
 export enum AuthStrategy {
   JWT = 'jwt',
-  GOOGLE = 'google',
-  FACEBOOK = 'facebook',
-  X = 'x',
   CUSTOM = 'custom',
 }
 

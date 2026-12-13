@@ -19,12 +19,8 @@ What the library enforces, what it leaves to you, and how to configure it safely
 - Without a store, refresh tokens are stateless and reusable until expiry. Production deployments should configure a shared persistent store whose `consume` is atomic across instances.
 - Unless you pass `transform`, rotation copies claims (roles, permissions) from the old token. Reload them from your database in `transform` so privilege changes take effect.
 
-### Social login
-- `state` is random, HMAC-signed (dedicated `stateCookie.secret` recommended), bound to the browser by an HttpOnly, SameSite=Lax cookie, expires after 10 minutes, compared in constant time. The default cookie store cannot prevent replay (clearing a cookie is client-side). `authentication.stateStore: { mode: 'server', backend }` keeps state, PKCE verifier and nonce on the server: 256-bit random handle, bound to the browser by a hashed binding cookie and to the provider, atomically consumed on first use (concurrent callbacks: exactly one succeeds), expiring, capped per browser and in total, and no provider secret is used as key material. A presented handle is consumed even if the binding check fails, so a stolen `state` can only make that attempt fail. Authorization codes are single-use at the provider, which limits the impact of the cookie mode.
-- PKCE (S256) for Google and X. Facebook supports `state` only.
-- Callback URLs must be absolute http(s) URLs or absolute paths; HTTPS is required when `NODE_ENV=production`.
-- `emailVerified` is exposed; never link accounts on `email` alone.
-- Provider profile requests have a timeout, no redirects and a size cap.
+### Social login and OAuth 2.0/OIDC
+Not part of this package.
 
 ### Authorization
 - **Fail-closed**: routes without authorization metadata are denied, rules with no criteria deny, conditions without a resource deny, incomplete `action`/`subject` pairs deny, the default ability denies everything.
@@ -35,7 +31,7 @@ What the library enforces, what it leaves to you, and how to configure it safely
 - Authentication problems are 401 with a generic message; the cause is logged server-side only.
 
 ### Configuration
-Validated at startup: unknown options, weak secrets, missing keys, reserved/duplicate strategy names, insecure `jwksUri`, non-http(s) callback URLs, HTTP callbacks in production.
+Validated at startup: unknown options, weak secrets, missing keys, reserved/duplicate strategy names, insecure `jwksUri`, HTTP callbacks in production.
 
 ## Your responsibilities
 
@@ -44,9 +40,9 @@ Validated at startup: unknown options, weak secrets, missing keys, reserved/dupl
 - Short access tokens (15 minutes); configure `refreshTokenStore` (with `revokeFamily`) for refresh tokens.
 - Use a `loader` (or `resolver`) that fetches the real entity for any ownership check, and scope its query by the `tenant` it receives. Without one, `@Resource({ source })` now denies the request.
 - Provider tokens are non-enumerable on the identity (`getProviderCredentials(user)` reads them) and are not serialized by default; still don't expose the raw `profile` to clients.
-- HTTPS/HSTS at your edge; set `authentication.stateCookie.secure` if TLS terminates before your app.
+- HTTPS/HSTS at your edge.
 - Rate limiting and lockout on login/refresh endpoints (for example `@nestjs/throttler`).
-- AuthX registers its strategies on a Passport instance owned by each module, so several applications or modules can coexist in one process, and a stopped application removes its strategies. A custom strategy *class* that extends `@nestjs/passport`'s `PassportStrategy` still registers itself on the global singleton when constructed; extend `AuthXPassportStrategy` instead to keep it isolated. Strategies an application registered itself with `passport.use` are not visible to `AuthGuard`; register them through `authentication.strategies`.
+- Neiore registers its strategies on a Passport instance owned by each module, so several applications or modules can coexist in one process, and a stopped application removes its strategies. A custom strategy *class* that extends `@nestjs/passport`'s `PassportStrategy` still registers itself on the global singleton when constructed; extend `NeiorePassportStrategy` instead to keep it isolated. Strategies an application registered itself with `passport.use` are not visible to `AuthGuard`; register them through `authentication.strategies`.
 - Don't log tokens, secrets or profiles.
 
 ## Reporting a vulnerability

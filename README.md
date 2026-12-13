@@ -1,4 +1,4 @@
-# @neiore/core — AuthX
+# @neiore/core — Neiore
 
 Authentication and authorization for NestJS, built on **Passport** and **CASL**. One module, declarative decorators, secure defaults.
 
@@ -6,7 +6,9 @@ Authentication and authorization for NestJS, built on **Passport** and **CASL**.
 - **Authorization**: roles, permissions, CASL abilities, ownership conditions, resource loaders, custom policies, multi-tenancy.
 - **Secure by default**: authorization is **fail-closed**, algorithms are pinned, configuration is validated at startup.
 
-Requires Node.js 22+ (see docs/NODE_SUPPORT_POLICY.md). All runtime dependencies — NestJS 10 or 11, Passport, CASL, `reflect-metadata` and `rxjs` — are bundled as regular dependencies, so a single `npm install` is all you need. The Express platform is assumed, as with any NestJS application.
+Requires Node.js 22+ (see docs/NODE_SUPPORT_POLICY.md). The package plugs into your NestJS 11 or 12 application: `@nestjs/common`, `@nestjs/core`, `@nestjs/passport`, `passport`, `@casl/ability`, `reflect-metadata` and `rxjs` are peer dependencies, so your app and this package share a single copy of each (npm 7+ and pnpm install any missing peer automatically, so `npm install @neiore/core` is all you need). `jsonwebtoken`, `jwks-rsa`, `passport-jwt` and the `@types/passport*` typings are regular dependencies. The HTTP platform (`@nestjs/platform-express`) is the one your application already uses.
+
+> **Edition boundary.** This package ships JWT, refresh tokens, custom Passport strategies and authorization only. Built-in social sign-in (Google, Facebook, X), generic OAuth 2.0, OpenID Connect, OAuth state storage and the PostgreSQL/Redis persistence adapters are part of the commercial Professional edition (and Enterprise), which extends this core. Implement `RefreshTokenStore` yourself, or use the Professional adapters.
 
 ## Installation
 
@@ -158,11 +160,9 @@ The sections below document each capability in full, including async configurati
 
 Both global guards are always registered and read the configuration at runtime, so `globalGuard` also works with `forRootAsync`. The authentication guard runs first.
 
-OAuth state is stored in a short-lived, HttpOnly, SameSite=Lax cookie scoped to its state handle, so concurrent login attempts do not overwrite one another. Invalid callbacks do not clear valid pending state. `stateCookie.maxAgeSeconds` must be between 1 and 900 seconds; browser cookie limits still apply if many login attempts are left pending.
-
 - `@Public()`: skips authentication and authorization (routes that need no token).
 - `@Public()` together with `@UseStrategy('x')` and `@UseGuards(AuthGuard)`: a **login endpoint**. It is exempt from the global guard but still runs the strategy (see [Custom strategies](#custom-strategies)).
-- `@UseStrategy('jwt', 'keycloak')`: choose the strategy (or several, first success wins). Default: `authentication.defaultStrategy`.
+- `@UseStrategy('jwt', 'api-key')`: choose the strategy (or several, first success wins). Default: `authentication.defaultStrategy`.
 - Authentication failures always return **401**; authorization failures return **403**.
 
 ## Authentication
@@ -243,8 +243,8 @@ export class DbUserResolver implements UserResolver {
 
 ```ts
 authentication: { strategies: [{ name: 'api-key', strategy: ApiKeyStrategy }] } // class (DI) or instance
-// or build it from the shared module context (user resolver, state cookie options):
-authentication: { strategies: [{ name: 'corp', factory: ({ userResolver, cookie }) => new CorpStrategy(userResolver) }] }
+// or build it from the shared module context (the user resolver):
+authentication: { strategies: [{ name: 'corp', factory: ({ userResolver }) => new CorpStrategy(userResolver) }] }
 // then: @UseStrategy('api-key')
 ```
 

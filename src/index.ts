@@ -1,6 +1,6 @@
 /**
  * @neiore/core
- * AuthX Community: NestJS authentication & authorization built on Passport and CASL
+ * Neiore Community: NestJS authentication & authorization built on Passport and CASL
  */
 
 // Modules & services
@@ -17,19 +17,10 @@ export {
   JwtConfig,
   JwtTokenConfig,
   JwtAlgorithm,
-  SocialProviderConfig,
   validateConfig,
 } from './config/configuration';
 
-// OAuth state stores (replay protection for social / OAuth2 / OIDC logins)
-export {
-  OAuthStateBackend,
-  InMemoryStateBackend,
-  RedisStateBackend,
-  RedisLikeClient,
-} from './authentication/state/server-state-store';
-export { StateStoreConfig } from './authentication/state/state-store.factory';
-export { AuthXPassportStrategy } from './authentication/strategies/common/passport-strategy';
+export { NeiorePassportStrategy } from './authentication/strategies/common/passport-strategy';
 
 // Constants (DI tokens)
 export { AUTH_MODULE_CONFIG } from './common/constants';
@@ -96,17 +87,3 @@ export {
   AuthorizationDeniedException,
   InsufficientPermissionsException,
 } from './common/errors/auth.errors';
-
-export {
-  RedisRefreshTokenStore,
-  RedisEvalClient,
-  RedisRefreshTokenStoreOptions,
-} from './auth/refresh-stores/redis-refresh-token-store';
-export {
-  PostgresRefreshTokenStore,
-  PostgresRefreshTokenStoreOptions,
-  PgQueryable,
-  refreshTokenTableSql,
-  refreshTokenBackfillSql,
-  refreshTokenDropFamilySql,
-} from './auth/refresh-stores/postgres-refresh-token-store';

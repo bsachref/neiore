@@ -12,7 +12,7 @@ import { Reflector } from '@nestjs/core';
 import type { Authenticator } from 'passport';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
 import { AUTH_STRATEGY_KEY } from '../../common/decorators/use-strategy.decorator';
-import { AUTH_MODULE_CONFIG, AUTHX_PASSPORT } from '../../common/constants';
+import { AUTH_MODULE_CONFIG, NEIORE_PASSPORT } from '../../common/constants';
 import { ValidatedAuthModuleConfig } from '../../config/configuration';
 
 /**
@@ -21,11 +21,11 @@ import { ValidatedAuthModuleConfig } from '../../config/configuration';
  * - Skips routes marked with @Public() (unless they also select a strategy with @UseStrategy()).
  * - Uses the strategy chosen with @UseStrategy(...), or `authentication.defaultStrategy`.
  * - Responds 401 for any authentication failure; misconfiguration is logged server-side.
- * - Authenticates through the Passport instance of its own AuthX module, never the global singleton.
+ * - Authenticates through the Passport instance of its own Neiore module, never the global singleton.
  *
  * Usage:
  *   @UseGuards(AuthGuard)
- *   @UseStrategy('google') @UseGuards(AuthGuard)
+ *   @UseStrategy('custom') @UseGuards(AuthGuard)
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -34,7 +34,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     protected readonly reflector: Reflector,
     @Optional() @Inject(AUTH_MODULE_CONFIG) protected readonly config?: ValidatedAuthModuleConfig,
-    @Optional() @Inject(AUTHX_PASSPORT) protected readonly passport?: Authenticator,
+    @Optional() @Inject(NEIORE_PASSPORT) protected readonly passport?: Authenticator,
   ) {}
 
   protected get defaultStrategy(): string {
@@ -63,7 +63,7 @@ export class AuthGuard implements CanActivate {
     const key = Array.isArray(strategies) ? strategies.join(',') : strategies;
 
     if (!this.passport) {
-      this.logger.error('AuthGuard used outside an AuthX module: no Passport instance available');
+      this.logger.error('AuthGuard used outside an Neiore module: no Passport instance available');
       throw new UnauthorizedException('Authentication failed');
     }
     const passport = this.passport;

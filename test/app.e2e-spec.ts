@@ -163,7 +163,7 @@ const providers = [ArticlesDb, ArticleLoader, AppAbilityFactory, OwnerPolicy, Db
 const hsConfig = {
   authentication: {
     globalGuard: true,
-    jwt: { secret: SECRET, issuer: 'authx-test', refreshToken: { secret: REFRESH_SECRET } },
+    jwt: { secret: SECRET, issuer: 'neiore-test', refreshToken: { secret: REFRESH_SECRET } },
   },
   authorization: { enabled: true, globalGuard: true, abilityFactory: AppAbilityFactory },
 };
@@ -179,7 +179,7 @@ describe('AuthModule.forRoot with global guards (HS256)', () => {
   });
   afterAll(() => t.close());
 
-  const token = (claims = {}, options = {}) => signHs(claims, { issuer: 'authx-test', ...options });
+  const token = (claims = {}, options = {}) => signHs(claims, { issuer: 'neiore-test', ...options });
 
   describe('authentication', () => {
     it('lets @Public() routes through', async () => {
@@ -198,7 +198,7 @@ describe('AuthModule.forRoot with global guards (HS256)', () => {
     });
     it('rejects a token signed with another secret', async () => {
       expect(
-        (await t.request('/me', { token: signHs({}, { issuer: 'authx-test' }, 'x'.repeat(40)) }))
+        (await t.request('/me', { token: signHs({}, { issuer: 'neiore-test' }, 'x'.repeat(40)) }))
           .status,
       ).toBe(401);
     });
@@ -207,13 +207,13 @@ describe('AuthModule.forRoot with global guards (HS256)', () => {
     });
     it('rejects an alg=none token', async () => {
       const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
-      const forged = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: 'u1', roles: ['admin'], iss: 'authx-test', exp: 9999999999 })}.`;
+      const forged = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: 'u1', roles: ['admin'], iss: 'neiore-test', exp: 9999999999 })}.`;
       expect((await t.request('/admin', { token: forged })).status).toBe(401);
     });
     it('rejects a token using another HMAC algorithm', async () => {
       const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
       const head = b64({ alg: 'HS512', typ: 'JWT' });
-      const body = b64({ sub: 'u1', iss: 'authx-test', exp: 9999999999 });
+      const body = b64({ sub: 'u1', iss: 'neiore-test', exp: 9999999999 });
       const sig = createHmac('sha512', SECRET).update(`${head}.${body}`).digest('base64url');
       expect((await t.request('/me', { token: `${head}.${body}.${sig}` })).status).toBe(401);
     });

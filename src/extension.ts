@@ -6,32 +6,11 @@
  * extension reuses the single authoritative implementation instead of duplicating it:
  *
  *  - register strategies through `authentication.strategies` with a `factory`;
- *  - sign OAuth state / PKCE / strategy context into cookies with `CookieStateStore`;
  *  - build the normalized identity and run the application's `UserResolver`.
  *
  * Everything here follows semver together with the main entry point.
  */
-export {
-  CookieStateStore,
-  CookieStateOptions,
-  STATE_CONTEXT,
-} from './authentication/state/cookie-state-store';
-export {
-  ServerStateStore,
-  ServerStateOptions,
-  OAuthStateBackend,
-  InMemoryStateBackend,
-  RedisStateBackend,
-  RedisLikeClient,
-} from './authentication/state/server-state-store';
-export {
-  StateStoreFactory,
-  StateStoreConfig,
-  StateStoreSource,
-  PassportStateStore,
-  resolveStateStore,
-} from './authentication/state/state-store.factory';
-export { AuthXPassportStrategy } from './authentication/strategies/common/passport-strategy';
+export { NeiorePassportStrategy } from './authentication/strategies/common/passport-strategy';
 export {
   buildOAuthIdentity,
   finalizeIdentity,

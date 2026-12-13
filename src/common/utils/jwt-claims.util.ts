@@ -3,7 +3,7 @@
  * verify the signature first). A well-formed timestamp is not proof of authenticity on its own.
  *
  * jsonwebtoken only checks `exp` when it is present, so a signed token without `exp` would be
- * valid forever. AuthX access tokens must always carry a finite, positive numeric `exp`.
+ * valid forever. Neiore access tokens must always carry a finite, positive numeric `exp`.
  */
 export const MAX_IAT_FUTURE_SKEW_SECONDS = 60;
 

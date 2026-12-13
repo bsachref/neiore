@@ -7,8 +7,8 @@ export const ABILITY_FACTORY = 'ABILITY_FACTORY';
 /** DI token for the resolved TenantResolver instance (if configured). */
 export const TENANT_RESOLVER = 'TENANT_RESOLVER';
 
-/** DI token for the Passport instance that belongs to one AuthX module (never the global singleton). */
-export const AUTHX_PASSPORT = 'AUTHX_PASSPORT';
+/** DI token for the Passport instance that belongs to one Neiore module (never the global singleton). */
+export const NEIORE_PASSPORT = 'NEIORE_PASSPORT';
 
-/** Strategy names that custom/OAuth2/OIDC providers may not reuse. */
-export const RESERVED_STRATEGY_NAMES = ['jwt', 'google', 'facebook', 'x', 'session', 'local'];
+/** Strategy names that custom providers may not reuse. */
+export const RESERVED_STRATEGY_NAMES = ['jwt', 'session', 'local'];

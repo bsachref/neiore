@@ -78,7 +78,7 @@ describe('RS256 with JWKS', () => {
       algorithm: 'RS256',
       keyid: kid,
       issuer: 'https://idp.test',
-      audience: 'api://authx',
+      audience: 'api://neiore',
       expiresIn: '5m',
       ...options,
     });
@@ -109,7 +109,7 @@ describe('RS256 with JWKS', () => {
               algorithm: 'RS256',
               jwksUri: `http://127.0.0.1:${port}/jwks`,
               issuer: 'https://idp.test',
-              audience: 'api://authx',
+              audience: 'api://neiore',
             },
           },
           authorization: { enabled: true, globalGuard: true },

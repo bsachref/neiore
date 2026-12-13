@@ -5,7 +5,7 @@ import { JwtConfig, SYMMETRIC_ALGORITHMS } from '../../../config/configuration';
 import { AuthenticatedUser, JwtPayload } from '../../../common/types/auth.types';
 import { UserResolver } from '../../authentication.types';
 import { finalizeIdentity } from '../common/identity';
-import { AuthXPassportStrategy } from '../common/passport-strategy';
+import { NeiorePassportStrategy } from '../common/passport-strategy';
 import { temporalClaimsProblem } from '../../../common/utils/jwt-claims.util';
 
 /**
@@ -13,7 +13,7 @@ import { temporalClaimsProblem } from '../../../common/utils/jwt-claims.util';
  * JWKS key discovery/rotation. The accepted algorithm is pinned to the configured one, so
  * `none` and algorithm-confusion tokens are rejected by the verifier.
  */
-export class JwtStrategy extends AuthXPassportStrategy(Strategy, 'jwt') {
+export class JwtStrategy extends NeiorePassportStrategy(Strategy, 'jwt') {
   constructor(
     jwtConfig: JwtConfig,
     private readonly userResolver?: UserResolver,

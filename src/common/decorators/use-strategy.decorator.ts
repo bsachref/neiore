@@ -3,7 +3,7 @@ import { SetMetadata } from '@nestjs/common';
 export const AUTH_STRATEGY_KEY = 'authStrategy';
 
 /**
- * @UseStrategy('google') / @UseStrategy('jwt', 'keycloak')
+ * @UseStrategy('custom') / @UseStrategy('jwt', 'api-key')
  * Selects which Passport strategy (or strategies, first success wins) the AuthGuard uses
  * for a route or controller. Defaults to `authentication.defaultStrategy`.
  */

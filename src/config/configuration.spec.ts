@@ -170,47 +170,10 @@ describe('validateConfig', () => {
         }),
       ).toThrow('exactly one');
     });
-    it('requires credentials for enabled social providers', () => {
-      expect(() =>
-        validateConfig({
-          authentication: { social: { google: { enabled: true, callbackURL: '/cb' } } },
-        }),
-      ).toThrow('clientId');
-      expect(() =>
-        validateConfig({ authentication: { social: { google: { enabled: false } } } }),
-      ).not.toThrow();
-      expect(() =>
-        validateConfig({
-          authentication: {
-            social: { facebook: { enabled: true, appId: 'a', appSecret: 'b', callbackURL: '/cb' } },
-          },
-        }),
-      ).not.toThrow();
-    });
     it('rejects an unknown default strategy', () => {
       expect(() => validateConfig({ authentication: { defaultStrategy: 'nope' } })).toThrow(
         'does not match any strategy',
       );
-    });
-    it('requires HTTPS callbacks in production and rejects non-http(s) callbacks always', () => {
-      const social = (callbackURL: string) => ({
-        authentication: {
-          social: { google: { enabled: true, clientId: 'a', clientSecret: 'b', callbackURL } },
-        },
-      });
-      expect(() => validateConfig(social('javascript:alert(1)'))).toThrow('http(s)');
-      expect(() => validateConfig(social('not a url'))).toThrow('absolute');
-      expect(() => validateConfig(social('//evil.example/cb'))).toThrow('absolute');
-      expect(() => validateConfig(social('/auth/google/callback'))).not.toThrow();
-      const previous = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'production';
-      try {
-        expect(() => validateConfig(social('http://app.example.com/cb'))).toThrow('HTTPS');
-        expect(() => validateConfig(social('https://app.example.com/cb'))).not.toThrow();
-      } finally {
-        if (previous === undefined) delete process.env.NODE_ENV;
-        else process.env.NODE_ENV = previous;
-      }
     });
     it('keeps provider-style keys out of Community', () => {
       expect(() => validateConfig({ authentication: { oauth2: {} } as never })).toThrow(
@@ -220,13 +183,39 @@ describe('validateConfig', () => {
         'not a known option',
       );
     });
-    it('validates the dedicated state-cookie secret', () => {
+    it('rejects the Professional-only social and state-store options', () => {
+      // Edition boundary (Phase 20): social login, OAuth state stores and the PostgreSQL/Redis
+      // adapters are Professional features. Community must refuse them instead of silently
+      // accepting a configuration it cannot honour.
       expect(() =>
-        validateConfig({ authentication: { stateCookie: { secret: 'short' } } }),
-      ).toThrow('at least');
+        validateConfig({
+          authentication: {
+            social: { google: { enabled: true, clientId: 'a', clientSecret: 'b' } },
+          } as never,
+        }),
+      ).toThrow('not a known option');
       expect(() =>
-        validateConfig({ authentication: { stateCookie: { secret: 'k3y-s3cr3t-'.repeat(4) } } }),
+        validateConfig({ authentication: { stateCookie: { secret: 'x'.repeat(40) } } as never }),
+      ).toThrow('not a known option');
+      expect(() =>
+        validateConfig({
+          authentication: { stateStore: { mode: 'server', backend: {} } } as never,
+        }),
+      ).toThrow('not a known option');
+      // The built-in social strategy names are no longer reserved: they belong to provider
+      // packages, which register them through `authentication.strategies`.
+      const factory = () => ({ authenticate: () => undefined });
+      expect(() =>
+        validateConfig({
+          authentication: {
+            defaultStrategy: 'google',
+            strategies: [{ name: 'google', factory }],
+          },
+        }),
       ).not.toThrow();
+      expect(() => validateConfig({ authentication: { defaultStrategy: 'google' } })).toThrow(
+        'does not match any strategy',
+      );
     });
   });
 
@@ -249,26 +238,6 @@ describe('validateConfig', () => {
       expect(() =>
         validateConfig({ authorization: { tenancy: { enabled: true, bogus: 1 } as never } }),
       ).toThrow('bogus');
-    });
-    it('validates authentication.stateStore', () => {
-      const ok = { put: async () => undefined, take: async () => null };
-      expect(() =>
-        validateConfig({ authentication: { stateStore: { mode: 'server', backend: ok } } }),
-      ).not.toThrow();
-      expect(() => validateConfig({ authentication: { stateStore: { mode: 'server' } } })).toThrow(
-        'backend',
-      );
-      expect(() =>
-        validateConfig({ authentication: { stateStore: { mode: 'cookie', backend: ok } } }),
-      ).toThrow('only valid');
-      expect(() =>
-        validateConfig({ authentication: { stateStore: { mode: 'nope' as never } } }),
-      ).toThrow('mode');
-      expect(() =>
-        validateConfig({
-          authentication: { stateStore: { mode: 'server', backend: ok, maxAgeSeconds: 1000 } },
-        }),
-      ).toThrow('maxAgeSeconds');
     });
     it('validates the ability factory shape', () => {
       expect(() => validateConfig({ authorization: { abilityFactory: {} as never } })).toThrow(

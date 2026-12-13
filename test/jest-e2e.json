@@ -1,9 +1,37 @@
 {
-  "moduleFileExtensions": ["js", "json", "ts"],
+  "moduleFileExtensions": [
+    "js",
+    "json",
+    "ts"
+  ],
   "rootDir": ".",
   "testRegex": ".*\\.e2e-spec\\.ts$",
-  "transform": { "^.+\\.ts$": "ts-jest" },
+  "transform": {
+    "^.+\\.ts$": [
+      "@swc/jest",
+      {
+        "jsc": {
+          "target": "es2022",
+          "parser": {
+            "syntax": "typescript",
+            "decorators": true
+          },
+          "transform": {
+            "legacyDecorator": true,
+            "decoratorMetadata": true
+          },
+          "keepClassNames": true
+        },
+        "module": {
+          "type": "commonjs"
+        },
+        "sourceMaps": "inline"
+      }
+    ]
+  },
   "testEnvironment": "node",
-  "setupFilesAfterEnv": ["../test-setup.ts"],
+  "setupFilesAfterEnv": [
+    "../test-setup.ts"
+  ],
   "testTimeout": 30000
 }
